@@ -256,7 +256,7 @@ endfunction
 
 function! s:yank(string) abort
   if exists('v:register')
-    execute 'let' '@' .. v:register '=' string(a:string)
+    call setreg(v:register, a:string)
   else
     call s:echo_error('v:register is unknown')
   endif
