@@ -204,13 +204,13 @@ function s:parse_packed_refs(path, ref_name) abort
         \ }
 endfunction
 
-function! s:normalize_linenumber(line1, line2) abort
+function! s:normalize_linenumber(remote_url, line1, line2) abort
   const l:head = '#'
 
   if a:line1 ==# a:line2
     return l:head .. 'L' .. string(a:line1)
   endif
-  const l:sep = s:get_line_separator(b:yank_remote_url_cache.remote_url)
+  const l:sep = s:get_line_separator(a:remote_url)
   return l:head .. 'L' .. string(a:line1) .. l:sep  .. 'L' .. string(a:line2)
 endfunction
 
@@ -319,7 +319,7 @@ function! yank_remote_url#generate_url(line1, ...) abort
         \   ? b:yank_remote_url_cache.current_hash
         \   : b:yank_remote_url_cache.current_branch,
         \ b:yank_remote_url_cache.path,
-        \ ) .. s:normalize_linenumber(a:line1, l:line2)
+        \ ) .. s:normalize_linenumber(l:base_url, a:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
     echomsg '[debug] cache is: ' .. string(b:yank_remote_url_cache)
