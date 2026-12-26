@@ -7,6 +7,10 @@ spec:
   description: A tiny vim plugin that yank your code as remote(GitHub/GitLab/GitBucket etc) URL
   visibility: public
   archived: false
+  topics:
+    - vim
+    - neovim
+    - vim-plugin
   features:
     issues: true
     projects: true
@@ -28,6 +32,8 @@ spec:
     vulnerability_alerts: true
     automated_security_fixes: false
     private_vulnerability_reporting: true
+    secret_scanning: true
+    secret_scanning_push_protection: true
   rulesets:
     - name: default
       target: branch
