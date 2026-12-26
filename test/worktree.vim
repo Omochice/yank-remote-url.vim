@@ -23,6 +23,14 @@ function s:suite.uses_the_commit_of_a_regular_repository() abort
         \ 'https://github.com/owner/repo/blob/' .. TestGit(s:main, 'rev-parse HEAD') .. '/a.txt#L1')
 endfunction
 
+function s:suite.accepts_pattern_characters_in_the_repository_path() abort
+  let g:yank_remote_url#use_direct_hash = v:false
+  const l:repository = s:temp .. '/a[1]~b.*'
+  call TestCreateRepository(l:repository, 'git@github.com:owner/repo.git')
+  call s:assert.equals(s:generate_url(l:repository),
+        \ 'https://github.com/owner/repo/blob/main/a.txt#L1')
+endfunction
+
 function s:suite.uses_the_commit_of_a_worktree_inside_the_repository() abort
   const l:worktree = s:main .. '/.wt/x'
   call TestGit(s:main, 'worktree add --quiet -b feat/x .wt/x')

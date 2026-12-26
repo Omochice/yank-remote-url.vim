@@ -35,7 +35,7 @@ function s:get_repository_info() abort
         \ git_root: l:git_root.value,
         \ path: expand('%')
         \       ->fnamemodify(':p')
-        \       ->substitute('^' .. l:git_root.value, '', ''),
+        \       ->strpart(strlen(l:git_root.value)),
         \ }
   return #{
         \ ok: v:true,
