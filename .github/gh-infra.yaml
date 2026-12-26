@@ -3,6 +3,8 @@ kind: Repository
 metadata:
   name: yank-remote-url.vim
   owner: Omochice
+reconcile:
+  rulesets: authoritative
 spec:
   description: A tiny vim plugin that yank your code as remote(GitHub/GitLab/GitBucket etc) URL
   visibility: public
