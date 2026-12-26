@@ -262,6 +262,16 @@ function! s:yank(string) abort
   endif
 endfunction
 
+function s:escape_bytes(string) abort
+  return range(strlen(a:string))
+        \ ->map({ _, i -> printf('%%%02X', char2nr(a:string[i])) })
+        \ ->join('')
+endfunction
+
+function s:escape_path(path) abort
+  return a:path->substitute('[^A-Za-z0-9._~/-]', '\=s:escape_bytes(submatch(0))', 'g')
+endfunction
+
 function! s:path_join(...) abort
   return a:000
         \ ->copy()
@@ -301,8 +311,8 @@ function! yank_remote_url#generate_url(line1, ...) abort
         \ 'blob',
         \ get(g:, 'yank_remote_url#use_direct_hash', v:true)
         \   ? l:info.current_hash
-        \   : l:info.current_branch,
-        \ l:info.path,
+        \   : s:escape_path(l:info.current_branch),
+        \ s:escape_path(l:info.path),
         \ ) .. s:normalize_linenumber(l:base_url, l:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
