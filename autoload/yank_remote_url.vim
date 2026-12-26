@@ -9,7 +9,7 @@ function s:echo_error(msg) abort
 endfunction
 
 function s:get_repository_info() abort
-  const l:git_root = s:find_git_root(fnamemodify(expand('%'), ':p'))
+  const l:git_root = s:find_git_root(expand('%')->fnamemodify(':p'))
   if !l:git_root.ok
     return l:git_root
   endif
@@ -51,7 +51,7 @@ const s:default_remote_separator_dict = {
       \ }
 
 function! s:get_line_separator(url) abort
-  for [regexp, separator] in items(get(g:, 'yank_remote_url#remote_separator_dict', s:default_remote_separator_dict))
+  for [regexp, separator] in get(g:, 'yank_remote_url#remote_separator_dict', s:default_remote_separator_dict)->items()
     if a:url =~# regexp
       return separator
     endif
@@ -72,7 +72,7 @@ endfunction
 
 function! s:get_remote_url(common_dir, origin) abort
   const l:config = a:common_dir .. '/config'
-  if !filereadable(l:config)
+  if !(l:config->filereadable())
     return #{
           \ ok: v:false,
           \ err: l:config .. ' file is not found.',
@@ -81,7 +81,7 @@ function! s:get_remote_url(common_dir, origin) abort
 
   const l:line_expr = '^\s*url\s*=\s*'
   let l:found = v:false
-  for l:line in readfile(l:config)
+  for l:line in l:config->readfile()
     if l:line =~# '^\[remote\s\+"' .. a:origin .. '"\s*\]'
       let l:found = v:true
       continue
@@ -101,14 +101,14 @@ endfunction
 
 function s:get_current_revision_info(git_dirs) abort
   const l:head_file = a:git_dirs.git_dir .. '/HEAD'
-  if !filereadable(l:head_file)
+  if !(l:head_file->filereadable())
     return #{
           \ ok: v:false,
           \ err: l:head_file .. ' file is not found.',
           \ }
   endif
 
-  const l:head_content = readfile(l:head_file)->get(0, v:null)
+  const l:head_content = l:head_file->readfile()->get(0, v:null)
   if l:head_content ==# v:null
     return #{
           \ ok: v:false,
@@ -123,7 +123,7 @@ function s:get_current_revision_info(git_dirs) abort
           \ }
   endif
   const l:branch_name = l:head_content->substitute('^ref: refs/heads/', '', '')
-  const l:refs = substitute(l:head_content, '^ref: ', '', '')
+  const l:refs = l:head_content->substitute('^ref: ', '', '')
   const l:refs_file = a:git_dirs.common_dir .. '/' .. l:refs
   if !(l:refs_file->filereadable())
     " NOTE: sometimes the refs exist in `.git/packed-refs`
@@ -139,7 +139,7 @@ function s:get_current_revision_info(git_dirs) abort
           \ }
           \ }
   endif
-  const l:commit_hash = readfile(l:refs_file)->get(0, v:null)
+  const l:commit_hash = l:refs_file->readfile()->get(0, v:null)
   if l:commit_hash ==# v:null
     return #{
           \ ok: v:false,
@@ -163,13 +163,13 @@ function s:parse_packed_refs(path, ref_name) abort
           \ }
   endif
   const l:separator = ' '
-  for l:line in readfile(a:path)
+  for l:line in a:path->readfile()
     if l:line =~# '^#'
       " NOTE: the line is comment
       continue
     endif
     let l:separated = l:line->split(l:separator)
-    if len(l:separated) < 2
+    if l:separated->len() < 2
       " NOTE: unexpected line, the line should be `{{sha}} {{ref_name}}`
       continue
     endif
@@ -191,23 +191,23 @@ function! s:normalize_linenumber(remote_url, line1, line2) abort
   const l:head = '#'
 
   if a:line1 ==# a:line2
-    return l:head .. 'L' .. string(a:line1)
+    return l:head .. 'L' .. a:line1->string()
   endif
   const l:sep = s:get_line_separator(a:remote_url)
-  return l:head .. 'L' .. string(a:line1) .. l:sep  .. 'L' .. string(a:line2)
+  return l:head .. 'L' .. a:line1->string() .. l:sep  .. 'L' .. a:line2->string()
 endfunction
 
 function! s:find_git_root(start_path) abort
   let l:path = a:start_path
   while v:true
     let l:dot_git = l:path .. '/.git'
-    if isdirectory(l:dot_git) || filereadable(l:dot_git)
+    if l:dot_git->isdirectory() || l:dot_git->filereadable()
       return #{
             \ ok: v:true,
             \ value: l:path,
             \ }
     endif
-    let l:modified = fnamemodify(l:path, ':h')
+    let l:modified = l:path->fnamemodify(':h')
     if l:modified ==# l:path
       " is /
       return #{
@@ -221,14 +221,14 @@ endfunction
 
 function s:resolve_path(base, path) abort
   const l:is_absolute = a:path =~# '^\%(/\|\a:[\\/]\)'
-  return simplify(l:is_absolute ? a:path : a:base .. '/' .. a:path)
+  return (l:is_absolute ? a:path : a:base .. '/' .. a:path)->simplify()
 endfunction
 
 " NOTE: `.git` is a file in linked worktrees and submodules.
 " A linked worktree has its own HEAD, but shares config and branches with the main one.
 function s:resolve_git_dirs(git_root) abort
   const l:dot_git = a:git_root .. '/.git'
-  if isdirectory(l:dot_git)
+  if l:dot_git->isdirectory()
     return #{
           \ ok: v:true,
           \ value: #{ git_dir: l:dot_git, common_dir: l:dot_git },
@@ -236,7 +236,7 @@ function s:resolve_git_dirs(git_root) abort
   endif
 
   const l:gitdir_expr = '^gitdir:\s*'
-  const l:content = readfile(l:dot_git)->get(0, '')
+  const l:content = l:dot_git->readfile()->get(0, '')
   if l:content !~# l:gitdir_expr
     return #{
           \ ok: v:false,
@@ -245,8 +245,8 @@ function s:resolve_git_dirs(git_root) abort
   endif
   const l:git_dir = s:resolve_path(a:git_root, l:content->substitute(l:gitdir_expr, '', ''))
   const l:commondir_file = l:git_dir .. '/commondir'
-  const l:common_dir = filereadable(l:commondir_file)
-        \ ? s:resolve_path(l:git_dir, readfile(l:commondir_file)->get(0, ''))
+  const l:common_dir = l:commondir_file->filereadable()
+        \ ? s:resolve_path(l:git_dir, l:commondir_file->readfile()->get(0, ''))
         \ : l:git_dir
   return #{
         \ ok: v:true,
@@ -256,15 +256,17 @@ endfunction
 
 function! s:yank(string) abort
   if exists('v:register')
-    execute 'let' '@' .. v:register '=' string(a:string)
+    execute 'let' '@' .. v:register '=' a:string->string()
   else
     call s:echo_error('v:register is unknown')
   endif
 endfunction
 
 function s:escape_bytes(string) abort
-  return range(strlen(a:string))
-        \ ->map({ _, i -> printf('%%%02X', char2nr(a:string[i])) })
+  return a:string
+        \ ->strlen()
+        \ ->range()
+        \ ->map({ _, i -> a:string[i]->char2nr()->printf('%%%02X') })
         \ ->join('')
 endfunction
 
@@ -316,7 +318,7 @@ function! yank_remote_url#generate_url(line1, ...) abort
         \ ) .. s:normalize_linenumber(l:base_url, l:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
-    echomsg '[debug] repository info is: ' .. string(l:info)
+    echomsg '[debug] repository info is: ' .. l:info->string()
   endif
   return l:path_to_line
 endfunction

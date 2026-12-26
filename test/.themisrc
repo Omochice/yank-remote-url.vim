@@ -1,11 +1,11 @@
 function TestGit(dir, args) abort
-  const l:output = system(printf(
+  const l:output = printf(
         \ 'git -C %s -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null -c protocol.file.allow=always %s',
-        \ shellescape(a:dir), a:args))
+        \ a:dir->shellescape(), a:args)->system()
   if v:shell_error
     throw l:output
   endif
-  return trim(l:output)
+  return l:output->trim()
 endfunction
 
 function TestCreateRepository(dir, url) abort
