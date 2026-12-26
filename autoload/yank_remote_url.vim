@@ -30,12 +30,16 @@ function s:set_cache() abort
   if !l:git_root.ok
     return l:git_root
   endif
-  const l:revision = s:get_current_revision_info(l:git_root.value)
+  const l:git_dirs = s:resolve_git_dirs(l:git_root.value)
+  if !l:git_dirs.ok
+    return l:git_dirs
+  endif
+  const l:revision = s:get_current_revision_info(l:git_dirs.value)
   if !l:revision.ok
     return l:revision
   endif
   const l:url = s:get_remote_url(
-    \ l:git_root.value,
+    \ l:git_dirs.value.common_dir,
     \ get(g:, 'yank_remote_url#remote_name', 'origin')
     \ )
   if !l:url.ok
@@ -83,8 +87,8 @@ function! s:normalize_url(url) abort
   return l:normalized
 endfunction
 
-function! s:get_remote_url(git_root, origin) abort
-  const l:config = a:git_root .. '/.git/config'
+function! s:get_remote_url(common_dir, origin) abort
+  const l:config = a:common_dir .. '/config'
   if !filereadable(l:config)
     return #{
           \ ok: v:false,
@@ -112,9 +116,8 @@ function! s:get_remote_url(git_root, origin) abort
         \ }
 endfunction
 
-function s:get_current_revision_info(git_root) abort
-  const l:git_dir = a:git_root .. '/.git'
-  const l:head_file = l:git_dir .. '/HEAD'
+function s:get_current_revision_info(git_dirs) abort
+  const l:head_file = a:git_dirs.git_dir .. '/HEAD'
   if !filereadable(l:head_file)
     return #{
           \ ok: v:false,
@@ -138,10 +141,10 @@ function s:get_current_revision_info(git_root) abort
   endif
   const l:branch_name = l:head_content->substitute('^ref: refs/heads/', '', '')
   const l:refs = substitute(l:head_content, '^ref: ', '', '')
-  const l:refs_file = l:git_dir .. '/' .. l:refs
+  const l:refs_file = a:git_dirs.common_dir .. '/' .. l:refs
   if !(l:refs_file->filereadable())
     " NOTE: sometimes the refs exist in `.git/packed-refs`
-    const l:packed_ref = s:parse_packed_refs(l:git_dir .. '/' .. 'packed-refs', l:refs)
+    const l:packed_ref = s:parse_packed_refs(a:git_dirs.common_dir .. '/packed-refs', l:refs)
     if !l:packed_ref.ok
       return l:packed_ref
     endif
@@ -230,6 +233,14 @@ function! s:find_git_root(start_path) abort
     endif
     let l:path = l:modified
   endwhile
+endfunction
+
+function s:resolve_git_dirs(git_root) abort
+  const l:dot_git = a:git_root .. '/.git'
+  return #{
+        \ ok: v:true,
+        \ value: #{ git_dir: l:dot_git, common_dir: l:dot_git },
+        \ }
 endfunction
 
 function! s:yank(string) abort
