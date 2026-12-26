@@ -72,7 +72,7 @@ endfunction
 
 function! s:get_remote_url(common_dir, origin) abort
   const l:config = a:common_dir .. '/config'
-  if !(l:config->filereadable())
+  if !filereadable(l:config)
     return #{
           \ ok: v:false,
           \ err: l:config .. ' file is not found.',
@@ -81,7 +81,7 @@ function! s:get_remote_url(common_dir, origin) abort
 
   const l:line_expr = '^\s*url\s*=\s*'
   let l:found = v:false
-  for l:line in l:config->readfile()
+  for l:line in readfile(l:config)
     if l:line =~# '^\[remote\s\+"' .. a:origin .. '"\s*\]'
       let l:found = v:true
       continue
@@ -101,14 +101,14 @@ endfunction
 
 function s:get_current_revision_info(git_dirs) abort
   const l:head_file = a:git_dirs.git_dir .. '/HEAD'
-  if !(l:head_file->filereadable())
+  if !filereadable(l:head_file)
     return #{
           \ ok: v:false,
           \ err: l:head_file .. ' file is not found.',
           \ }
   endif
 
-  const l:head_content = l:head_file->readfile()->get(0, v:null)
+  const l:head_content = readfile(l:head_file)->get(0, v:null)
   if l:head_content ==# v:null
     return #{
           \ ok: v:false,
@@ -125,7 +125,7 @@ function s:get_current_revision_info(git_dirs) abort
   const l:branch_name = l:head_content->substitute('^ref: refs/heads/', '', '')
   const l:refs = l:head_content->substitute('^ref: ', '', '')
   const l:refs_file = a:git_dirs.common_dir .. '/' .. l:refs
-  if !(l:refs_file->filereadable())
+  if !filereadable(l:refs_file)
     " NOTE: sometimes the refs exist in `.git/packed-refs`
     const l:packed_ref = s:parse_packed_refs(a:git_dirs.common_dir .. '/packed-refs', l:refs)
     if !l:packed_ref.ok
@@ -139,7 +139,7 @@ function s:get_current_revision_info(git_dirs) abort
           \ }
           \ }
   endif
-  const l:commit_hash = l:refs_file->readfile()->get(0, v:null)
+  const l:commit_hash = readfile(l:refs_file)->get(0, v:null)
   if l:commit_hash ==# v:null
     return #{
           \ ok: v:false,
@@ -156,14 +156,14 @@ function s:get_current_revision_info(git_dirs) abort
 endfunction
 
 function s:parse_packed_refs(path, ref_name) abort
-  if !(a:path->filereadable())
+  if !filereadable(a:path)
     return #{
           \ ok: v:false,
           \ err: a:path .. ' is not filereadable.'
           \ }
   endif
   const l:separator = ' '
-  for l:line in a:path->readfile()
+  for l:line in readfile(a:path)
     if l:line =~# '^#'
       " NOTE: the line is comment
       continue
@@ -201,7 +201,7 @@ function! s:find_git_root(start_path) abort
   let l:path = a:start_path
   while v:true
     let l:dot_git = l:path .. '/.git'
-    if l:dot_git->isdirectory() || l:dot_git->filereadable()
+    if isdirectory(l:dot_git) || filereadable(l:dot_git)
       return #{
             \ ok: v:true,
             \ value: l:path,
@@ -228,7 +228,7 @@ endfunction
 " A linked worktree has its own HEAD, but shares config and branches with the main one.
 function s:resolve_git_dirs(git_root) abort
   const l:dot_git = a:git_root .. '/.git'
-  if l:dot_git->isdirectory()
+  if isdirectory(l:dot_git)
     return #{
           \ ok: v:true,
           \ value: #{ git_dir: l:dot_git, common_dir: l:dot_git },
@@ -236,7 +236,7 @@ function s:resolve_git_dirs(git_root) abort
   endif
 
   const l:gitdir_expr = '^gitdir:\s*'
-  const l:content = l:dot_git->readfile()->get(0, '')
+  const l:content = readfile(l:dot_git)->get(0, '')
   if l:content !~# l:gitdir_expr
     return #{
           \ ok: v:false,
@@ -245,8 +245,8 @@ function s:resolve_git_dirs(git_root) abort
   endif
   const l:git_dir = s:resolve_path(a:git_root, l:content->substitute(l:gitdir_expr, '', ''))
   const l:commondir_file = l:git_dir .. '/commondir'
-  const l:common_dir = l:commondir_file->filereadable()
-        \ ? s:resolve_path(l:git_dir, l:commondir_file->readfile()->get(0, ''))
+  const l:common_dir = filereadable(l:commondir_file)
+        \ ? s:resolve_path(l:git_dir, readfile(l:commondir_file)->get(0, ''))
         \ : l:git_dir
   return #{
         \ ok: v:true,
