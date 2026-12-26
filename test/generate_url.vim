@@ -56,6 +56,19 @@ function s:suite.points_to_the_lines_selected_upward() abort
   call s:assert.equals(s:url, 'https://github.com/owner/repo/blob/main/a.txt#L2+L4')
 endfunction
 
+function s:suite.points_to_the_lines_selected_downward() abort
+  call s:open(s:repository .. '/a.txt')
+  execute "normal! 2GVjj\<Cmd>let s:url = yank_remote_url#generate_url(line('.'))\<CR>\<Esc>"
+  call s:assert.equals(s:url, 'https://github.com/owner/repo/blob/main/a.txt#L2+L4')
+endfunction
+
+function s:suite.ignores_the_cursor_without_a_selection() abort
+  call s:open(s:repository .. '/a.txt')
+  call cursor(4, 1)
+  call s:assert.equals(yank_remote_url#generate_url(2),
+        \ 'https://github.com/owner/repo/blob/main/a.txt#L2')
+endfunction
+
 function s:suite.keeps_the_directory_of_a_nested_file() abort
   call mkdir(s:repository .. '/dir/nested', 'p')
   call writefile(['a'], s:repository .. '/dir/nested/b.txt')
