@@ -1,7 +1,7 @@
 function TestGit(dir, args) abort
-  const l:output = system(printf(
-        \ 'git -C %s -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null -c protocol.file.allow=always %s',
-        \ shellescape(a:dir), a:args))
+  const l:output = shellescape(a:dir)
+        \ ->printf('git -C %s -c user.name=test -c user.email=test@example.com -c commit.gpgsign=false -c core.hooksPath=/dev/null -c protocol.file.allow=always %s', a:args)
+        \ ->system()
   if v:shell_error
     throw l:output
   endif

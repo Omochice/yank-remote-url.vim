@@ -7,7 +7,7 @@ function s:generate_url(dir) abort
 endfunction
 
 function s:suite.before_each() abort
-  let s:temp = resolve(tempname())
+  let s:temp = tempname()->resolve()
   let s:main = s:temp .. '/main'
   call TestCreateRepository(s:main, 'git@github.com:owner/repo.git')
 endfunction

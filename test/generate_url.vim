@@ -17,7 +17,7 @@ endfunction
 
 function s:suite.before_each() abort
   let g:yank_remote_url#use_direct_hash = v:false
-  let s:temp = resolve(tempname())
+  let s:temp = tempname()->resolve()
   let s:repository = s:temp .. '/repository'
   call TestCreateRepository(s:repository, 'git@github.com:owner/repo.git')
   call writefile(['1', '2', '3', '4', '5'], s:repository .. '/a.txt')

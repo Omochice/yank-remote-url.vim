@@ -9,7 +9,7 @@ function s:echo_error(msg) abort
 endfunction
 
 function s:get_repository_info() abort
-  const l:git_root = s:find_git_root(fnamemodify(expand('%'), ':p'))
+  const l:git_root = s:find_git_root(expand('%')->fnamemodify(':p'))
   if !l:git_root.ok
     return l:git_root
   endif
@@ -51,7 +51,7 @@ const s:default_remote_separator_dict = {
       \ }
 
 function! s:get_line_separator(url) abort
-  for [regexp, separator] in items(get(g:, 'yank_remote_url#remote_separator_dict', s:default_remote_separator_dict))
+  for [regexp, separator] in get(g:, 'yank_remote_url#remote_separator_dict', s:default_remote_separator_dict)->items()
     if a:url =~# regexp
       return separator
     endif
@@ -263,8 +263,9 @@ function! s:yank(string) abort
 endfunction
 
 function s:escape_bytes(string) abort
-  return range(strlen(a:string))
-        \ ->map({ _, i -> printf('%%%02X', char2nr(a:string[i])) })
+  return strlen(a:string)
+        \ ->range()
+        \ ->map({ _, i -> char2nr(a:string[i])->printf('%%%02X') })
         \ ->join('')
 endfunction
 
