@@ -1,4 +1,4 @@
-let s:suite = themis#suite('generate_url')
+let s:suite = themis#suite('worktree')
 let s:assert = themis#helper('assert')
 
 function s:generate_url(dir) abort
