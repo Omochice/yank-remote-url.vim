@@ -276,7 +276,7 @@ endfunction
 function! s:path_join(...) abort
   return a:000
         \ ->copy()
-        \ ->map({_, val -> v:val
+        \ ->map({_, val -> val
         \                   ->substitute('^/', '', '')
         \                   ->substitute('/$', '', '')})
         \ ->join('/')
