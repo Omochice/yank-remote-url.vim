@@ -64,6 +64,30 @@ function s:suite.keeps_the_directory_of_a_nested_file() abort
         \ 'https://github.com/owner/repo/blob/main/dir/nested/b.txt#L1')
 endfunction
 
+function s:suite.escapes_the_file_name() abort
+  const l:cases = {
+        \ 'a b.txt': 'a%20b.txt',
+        \ 'c#.txt': 'c%23.txt',
+        \ '100%.txt': '100%25.txt',
+        \ 'what?.txt': 'what%3F.txt',
+        \ 'あ.txt': '%E3%81%82.txt',
+        \ }
+  for [l:name, l:escaped] in items(l:cases)
+    call writefile(['a'], s:repository .. '/' .. l:name)
+    call s:open(s:repository .. '/' .. l:name)
+    call s:assert.equals(yank_remote_url#generate_url(1),
+          \ 'https://github.com/owner/repo/blob/main/' .. l:escaped .. '#L1', l:name)
+    %bwipeout!
+  endfor
+endfunction
+
+function s:suite.escapes_the_branch_name() abort
+  call TestGit(s:repository, "switch --quiet --create 'fix/#1'")
+  call s:open(s:repository .. '/a.txt')
+  call s:assert.equals(yank_remote_url#generate_url(1),
+        \ 'https://github.com/owner/repo/blob/fix/%231/a.txt#L1')
+endfunction
+
 function s:suite.keeps_a_slash_in_the_branch_name() abort
   call TestGit(s:repository, 'switch --quiet --create feat/x')
   call s:open(s:repository .. '/a.txt')
