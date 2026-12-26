@@ -123,9 +123,9 @@ function s:get_current_revision_info(git_dirs) abort
           \ }
   endif
   const l:branch_name = l:head_content->substitute('^ref: refs/heads/', '', '')
-  const l:refs = l:head_content->substitute('^ref: ', '', '')
+  const l:refs = substitute(l:head_content, '^ref: ', '', '')
   const l:refs_file = a:git_dirs.common_dir .. '/' .. l:refs
-  if !filereadable(l:refs_file)
+  if !(l:refs_file->filereadable())
     " NOTE: sometimes the refs exist in `.git/packed-refs`
     const l:packed_ref = s:parse_packed_refs(a:git_dirs.common_dir .. '/packed-refs', l:refs)
     if !l:packed_ref.ok
@@ -156,7 +156,7 @@ function s:get_current_revision_info(git_dirs) abort
 endfunction
 
 function s:parse_packed_refs(path, ref_name) abort
-  if !filereadable(a:path)
+  if !(a:path->filereadable())
     return #{
           \ ok: v:false,
           \ err: a:path .. ' is not filereadable.'
@@ -169,7 +169,7 @@ function s:parse_packed_refs(path, ref_name) abort
       continue
     endif
     let l:separated = l:line->split(l:separator)
-    if l:separated->len() < 2
+    if len(l:separated) < 2
       " NOTE: unexpected line, the line should be `{{sha}} {{ref_name}}`
       continue
     endif
@@ -191,10 +191,10 @@ function! s:normalize_linenumber(remote_url, line1, line2) abort
   const l:head = '#'
 
   if a:line1 ==# a:line2
-    return l:head .. 'L' .. a:line1->string()
+    return l:head .. 'L' .. string(a:line1)
   endif
   const l:sep = s:get_line_separator(a:remote_url)
-  return l:head .. 'L' .. a:line1->string() .. l:sep  .. 'L' .. a:line2->string()
+  return l:head .. 'L' .. string(a:line1) .. l:sep  .. 'L' .. string(a:line2)
 endfunction
 
 function! s:find_git_root(start_path) abort
@@ -207,7 +207,7 @@ function! s:find_git_root(start_path) abort
             \ value: l:path,
             \ }
     endif
-    let l:modified = l:path->fnamemodify(':h')
+    let l:modified = fnamemodify(l:path, ':h')
     if l:modified ==# l:path
       " is /
       return #{
@@ -221,7 +221,7 @@ endfunction
 
 function s:resolve_path(base, path) abort
   const l:is_absolute = a:path =~# '^\%(/\|\a:[\\/]\)'
-  return (l:is_absolute ? a:path : a:base .. '/' .. a:path)->simplify()
+  return simplify(l:is_absolute ? a:path : a:base .. '/' .. a:path)
 endfunction
 
 " NOTE: `.git` is a file in linked worktrees and submodules.
@@ -256,17 +256,16 @@ endfunction
 
 function! s:yank(string) abort
   if exists('v:register')
-    execute 'let' '@' .. v:register '=' a:string->string()
+    execute 'let' '@' .. v:register '=' string(a:string)
   else
     call s:echo_error('v:register is unknown')
   endif
 endfunction
 
 function s:escape_bytes(string) abort
-  return a:string
-        \ ->strlen()
+  return strlen(a:string)
         \ ->range()
-        \ ->map({ _, i -> a:string[i]->char2nr()->printf('%%%02X') })
+        \ ->map({ _, i -> char2nr(a:string[i])->printf('%%%02X') })
         \ ->join('')
 endfunction
 
@@ -318,7 +317,7 @@ function! yank_remote_url#generate_url(line1, ...) abort
         \ ) .. s:normalize_linenumber(l:base_url, l:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
-    echomsg '[debug] repository info is: ' .. l:info->string()
+    echomsg '[debug] repository info is: ' .. string(l:info)
   endif
   return l:path_to_line
 endfunction
