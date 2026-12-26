@@ -270,7 +270,7 @@ function s:escape_bytes(string) abort
 endfunction
 
 function s:escape_path(path) abort
-  return a:path->substitute('[^A-Za-z0-9._~/-]', '\=s:escape_bytes(submatch(0))', 'g')
+  return a:path->substitute('[^A-Za-z0-9._~/-]', { m -> s:escape_bytes(m[0]) }, 'g')
 endfunction
 
 function! s:path_join(...) abort
