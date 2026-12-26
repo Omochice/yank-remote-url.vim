@@ -92,6 +92,6 @@ jobs:
       - report
       - test
     permissions: {}
-    if: failure()
+    if: failure() || cancelled()
     steps:
       - run: exit 1

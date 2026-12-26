@@ -142,7 +142,7 @@
           '';
           test-report = runAs "test-report" [ pkgs.jq ] ''
             for editor in vim nvim; do
-              jq --raw-input --slurp --arg editor "$editor" --from-file ${./scripts/tap-to-octocov.jq} "test-results/$editor.tap"
+              jq --raw-input --slurp --arg editor "$editor" --from-file ${./.github/tap-to-octocov.jq} "test-results/$editor.tap"
             done | jq --slurp . > test-results/octocov.json
           '';
         };
