@@ -30,12 +30,16 @@ function s:set_cache() abort
   if !l:git_root.ok
     return l:git_root
   endif
-  const l:revision = s:get_current_revision_info(l:git_root.value)
+  const l:git_dirs = s:resolve_git_dirs(l:git_root.value)
+  if !l:git_dirs.ok
+    return l:git_dirs
+  endif
+  const l:revision = s:get_current_revision_info(l:git_dirs.value)
   if !l:revision.ok
     return l:revision
   endif
   const l:url = s:get_remote_url(
-    \ l:git_root.value,
+    \ l:git_dirs.value.common_dir,
     \ get(g:, 'yank_remote_url#remote_name', 'origin')
     \ )
   if !l:url.ok
@@ -83,8 +87,8 @@ function! s:normalize_url(url) abort
   return l:normalized
 endfunction
 
-function! s:get_remote_url(git_root, origin) abort
-  const l:config = a:git_root .. '/.git/config'
+function! s:get_remote_url(common_dir, origin) abort
+  const l:config = a:common_dir .. '/config'
   if !filereadable(l:config)
     return #{
           \ ok: v:false,
@@ -112,9 +116,8 @@ function! s:get_remote_url(git_root, origin) abort
         \ }
 endfunction
 
-function s:get_current_revision_info(git_root) abort
-  const l:git_dir = a:git_root .. '/.git'
-  const l:head_file = l:git_dir .. '/HEAD'
+function s:get_current_revision_info(git_dirs) abort
+  const l:head_file = a:git_dirs.git_dir .. '/HEAD'
   if !filereadable(l:head_file)
     return #{
           \ ok: v:false,
@@ -138,10 +141,10 @@ function s:get_current_revision_info(git_root) abort
   endif
   const l:branch_name = l:head_content->substitute('^ref: refs/heads/', '', '')
   const l:refs = substitute(l:head_content, '^ref: ', '', '')
-  const l:refs_file = l:git_dir .. '/' .. l:refs
+  const l:refs_file = a:git_dirs.common_dir .. '/' .. l:refs
   if !(l:refs_file->filereadable())
     " NOTE: sometimes the refs exist in `.git/packed-refs`
-    const l:packed_ref = s:parse_packed_refs(l:git_dir .. '/' .. 'packed-refs', l:refs)
+    const l:packed_ref = s:parse_packed_refs(a:git_dirs.common_dir .. '/packed-refs', l:refs)
     if !l:packed_ref.ok
       return l:packed_ref
     endif
@@ -214,7 +217,8 @@ endfunction
 function! s:find_git_root(start_path) abort
   let l:path = a:start_path
   while v:true
-    if isdirectory(l:path .. '/.git')
+    let l:dot_git = l:path .. '/.git'
+    if isdirectory(l:dot_git) || filereadable(l:dot_git)
       return #{
             \ ok: v:true,
             \ value: l:path,
@@ -230,6 +234,41 @@ function! s:find_git_root(start_path) abort
     endif
     let l:path = l:modified
   endwhile
+endfunction
+
+function s:resolve_path(base, path) abort
+  const l:is_absolute = a:path =~# '^\%(/\|\a:[\\/]\)'
+  return simplify(l:is_absolute ? a:path : a:base .. '/' .. a:path)
+endfunction
+
+" NOTE: `.git` is a file in linked worktrees and submodules.
+" A linked worktree has its own HEAD, but shares config and branches with the main one.
+function s:resolve_git_dirs(git_root) abort
+  const l:dot_git = a:git_root .. '/.git'
+  if isdirectory(l:dot_git)
+    return #{
+          \ ok: v:true,
+          \ value: #{ git_dir: l:dot_git, common_dir: l:dot_git },
+          \ }
+  endif
+
+  const l:gitdir_expr = '^gitdir:\s*'
+  const l:content = readfile(l:dot_git)->get(0, '')
+  if l:content !~# l:gitdir_expr
+    return #{
+          \ ok: v:false,
+          \ err: l:dot_git .. ' is not a valid gitdir file.',
+          \ }
+  endif
+  const l:git_dir = s:resolve_path(a:git_root, l:content->substitute(l:gitdir_expr, '', ''))
+  const l:commondir_file = l:git_dir .. '/commondir'
+  const l:common_dir = filereadable(l:commondir_file)
+        \ ? s:resolve_path(l:git_dir, readfile(l:commondir_file)->get(0, ''))
+        \ : l:git_dir
+  return #{
+        \ ok: v:true,
+        \ value: #{ git_dir: l:git_dir, common_dir: l:common_dir },
+        \ }
 endfunction
 
 function! s:yank(string) abort
