@@ -256,7 +256,7 @@ endfunction
 
 function! s:yank(string) abort
   if exists('v:register')
-    execute 'let' '@' .. v:register '=' string(a:string)
+    call setreg(v:register, a:string)
   else
     call s:echo_error('v:register is unknown')
   endif
@@ -270,13 +270,13 @@ function s:escape_bytes(string) abort
 endfunction
 
 function s:escape_path(path) abort
-  return a:path->substitute('[^A-Za-z0-9._~/-]', '\=s:escape_bytes(submatch(0))', 'g')
+  return a:path->substitute('[^A-Za-z0-9._~/-]', { m -> s:escape_bytes(m[0]) }, 'g')
 endfunction
 
 function! s:path_join(...) abort
   return a:000
         \ ->copy()
-        \ ->map({_, val -> v:val
+        \ ->map({_, val -> val
         \                   ->substitute('^/', '', '')
         \                   ->substitute('/$', '', '')})
         \ ->join('/')
