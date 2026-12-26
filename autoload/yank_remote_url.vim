@@ -286,7 +286,7 @@ function! yank_remote_url#generate_url(line1, ...) abort
 
   " make selectable line number in use command as <Cmd>~<CR>
   const l:another = line('v')
-  if l:line1 == l:line2 && l:line1 != l:another
+  if l:line1 == l:line2 && line('.') != l:another
     if l:another < l:line1
       let l:line1 = l:another
     else
@@ -303,7 +303,7 @@ function! yank_remote_url#generate_url(line1, ...) abort
         \   ? l:info.current_hash
         \   : l:info.current_branch,
         \ l:info.path,
-        \ ) .. s:normalize_linenumber(l:base_url, a:line1, l:line2)
+        \ ) .. s:normalize_linenumber(l:base_url, l:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
     echomsg '[debug] repository info is: ' .. string(l:info)
