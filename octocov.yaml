@@ -1,0 +1,23 @@
+codeToTestRatio:
+  code:
+    - "autoload/**/*.vim"
+    - "plugin/**/*.vim"
+  test:
+    - "test/**/*.vim"
+
+testExecutionTime:
+  steps:
+    - Run tests
+
+comment:
+  hideFooterLink: false
+  updatePrevious: true
+
+diff:
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
+
+report:
+  if: is_default_branch
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
