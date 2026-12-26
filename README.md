@@ -55,10 +55,6 @@ This plugin provides some functions:
 
 ## Variable
 
-- `yank_remote_url#enable_cache`
-    Enable auto-cache that hook `BufEnter`.
-    default: `v:false`
-
 - `yank_remote_url#remote_name`
     Name of remote repository.
     default: `'origin'`

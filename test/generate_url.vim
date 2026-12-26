@@ -71,6 +71,14 @@ function s:suite.keeps_a_slash_in_the_branch_name() abort
         \ 'https://github.com/owner/repo/blob/feat/x/a.txt#L1')
 endfunction
 
+function s:suite.follows_the_branch_after_switching() abort
+  call s:open(s:repository .. '/a.txt')
+  call yank_remote_url#generate_url(1)
+  call TestGit(s:repository, 'switch --quiet --create next')
+  call s:assert.equals(yank_remote_url#generate_url(1),
+        \ 'https://github.com/owner/repo/blob/next/a.txt#L1')
+endfunction
+
 function s:suite.converts_the_remote_to_a_web_url() abort
   const l:cases = {
         \ 'https://github.com/owner/repo': 'https://github.com/owner/repo',

@@ -8,24 +8,7 @@ function s:echo_error(msg) abort
   echohl None
 endfunction
 
-function! s:init() abort
-  if exists('b:yank_remote_url_cache')
-    return #{ ok: v:true, value: v:null }
-  endif
-
-  " set cache as initialize
-  return s:set_cache()
-endfunction
-
-function! yank_remote_url#_internal_enable_auto_cache() abort
-  " register auto-cache
-  augroup yank_remote_url_origin.internal_augroup
-    autocmd!
-    autocmd BufEnter * call timer_start(0, { -> s:set_cache() })
-  augroup END
-endfunction
-
-function s:set_cache() abort
+function s:get_repository_info() abort
   const l:git_root = s:find_git_root(fnamemodify(expand('%'), ':p'))
   if !l:git_root.ok
     return l:git_root
@@ -45,7 +28,7 @@ function s:set_cache() abort
   if !l:url.ok
     return l:url
   endif
-  let b:yank_remote_url_cache = #{
+  const l:info = #{
         \ remote_url: s:normalize_url(l:url.value),
         \ current_branch: l:revision.value.branch,
         \ current_hash: l:revision.value.commit,
@@ -56,7 +39,7 @@ function s:set_cache() abort
         \ }
   return #{
         \ ok: v:true,
-        \ value: v:null,
+        \ value: l:info,
         \ }
 endfunction
 
@@ -294,7 +277,7 @@ endfunction
 " GitBacket: path/to/repo/blob/path/to/file#L1+L~
 
 function! yank_remote_url#generate_url(line1, ...) abort
-  const l:res = s:init()
+  const l:res = s:get_repository_info()
   if !l:res.ok
     throw l:res.err
   endif
@@ -311,18 +294,19 @@ function! yank_remote_url#generate_url(line1, ...) abort
     endif
   endif
 
-  const l:base_url = b:yank_remote_url_cache.remote_url
+  const l:info = l:res.value
+  const l:base_url = l:info.remote_url
   const l:path_to_line = s:path_join(
         \ l:base_url,
         \ 'blob',
         \ get(g:, 'yank_remote_url#use_direct_hash', v:true)
-        \   ? b:yank_remote_url_cache.current_hash
-        \   : b:yank_remote_url_cache.current_branch,
-        \ b:yank_remote_url_cache.path,
+        \   ? l:info.current_hash
+        \   : l:info.current_branch,
+        \ l:info.path,
         \ ) .. s:normalize_linenumber(l:base_url, a:line1, l:line2)
 
   if get(g:, 'yank_remote_url#_debug', v:false)
-    echomsg '[debug] cache is: ' .. string(b:yank_remote_url_cache)
+    echomsg '[debug] repository info is: ' .. string(l:info)
   endif
   return l:path_to_line
 endfunction

@@ -52,17 +52,3 @@ function s:suite.command_yanks_the_range() abort
   call s:wait_for('!empty(getreg("\""))')
   call s:assert.equals(getreg('"'), s:base_url .. '#L2+L4')
 endfunction
-
-function s:suite.auto_cache_follows_the_branch_on_entering_the_buffer() abort
-  call yank_remote_url#_internal_enable_auto_cache()
-  try
-    call yank_remote_url#yank_url(1)
-    call TestGit(s:temp, 'switch --quiet --create next')
-    doautocmd BufEnter
-    call s:wait_for('b:yank_remote_url_cache.current_branch ==# "next"')
-  finally
-    autocmd! yank_remote_url_origin.internal_augroup
-  endtry
-  call s:assert.equals(yank_remote_url#generate_url(1),
-        \ 'https://github.com/owner/repo/blob/next/a.txt#L1')
-endfunction

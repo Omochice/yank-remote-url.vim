@@ -58,11 +58,6 @@ FUNCTIONS					*yank-remote-url-functions*
 ==============================================================================
 VARIABLES					*yank-remote-url-variables*
 
-					*yank_remote_url#enable_cache*
-- `yank_remote_url#enable_cache`
-	Enable auto-cache that hook on |BufEnter|.
-	default: |v:false|
-
 					*yank_remote_url#remote_name*
 - `yank_remote_url#remote_name`
 	Name of remote repository.
