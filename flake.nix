@@ -12,7 +12,6 @@
       url = "github:cachix/git-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # NOTE: do not make nixpkgs follow ours, because the binary cache of nur-packages is built against its own.
     nur-packages.url = "github:Omochice/nur-packages";
   };
 
