@@ -130,6 +130,8 @@ function s:suite.converts_the_remote_to_a_web_url() abort
         \ 'ssh://git@github.com/owner/repo.git': 'https://github.com/owner/repo',
         \ 'ssh://git@gitlab.example.com:2222/owner/repo.git': 'https://gitlab.example.com/owner/repo',
         \ 'https://gitlab.com/group/subgroup/repo.git': 'https://gitlab.com/group/subgroup/repo',
+        \ 'https://git.example.com:8443/owner/repo.git': 'https://git.example.com:8443/owner/repo',
+        \ 'http://git.example.com:3000/owner/repo.git': 'http://git.example.com:3000/owner/repo',
         \ }
   for [l:remote, l:web] in items(l:cases)
     call TestGit(s:repository, 'remote set-url origin ' .. l:remote)
