@@ -28,6 +28,7 @@
       system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
+        inherit (nur-packages.packages.${system}) go-covimerage;
         treefmt = treefmt-nix.lib.evalModule pkgs (
           { ... }:
           let
@@ -135,14 +136,16 @@
             status=0
             for editor in vim nvim; do
               echo "# $editor"
-              THEMIS_VIM="$editor" themis --runtimepath . test | tee "test-results/$editor.tap" || status=1
+              TEST_PROFILE="test-results/$editor.profile" THEMIS_VIM="$editor" themis --runtimepath . test | tee "test-results/$editor.tap" || status=1
             done
             exit "$status"
           '';
-          test-report = runAs "test-report" [ pkgs.jq ] ''
+          test-report = runAs "test-report" [ go-covimerage pkgs.jq ] ''
             for editor in vim nvim; do
               jq --raw-input --slurp --arg editor "$editor" --from-file ${./.github/tap-to-octocov.jq} "test-results/$editor.tap"
             done | jq --slurp . > test-results/octocov.json
+            go-covimerage write-coverage --data-file=test-results/.coverage test-results/{vim,nvim}.profile
+            go-covimerage xml --data-file=test-results/.coverage --output=test-results/coverage.xml
           '';
         };
         # keep-sorted start block=yes

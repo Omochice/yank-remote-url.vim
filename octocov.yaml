@@ -1,3 +1,7 @@
+coverage:
+  paths:
+    - test-results/coverage.xml
+
 codeToTestRatio:
   code:
     - "autoload/**/*.vim"
