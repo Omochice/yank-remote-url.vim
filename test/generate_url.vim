@@ -120,6 +120,10 @@ function s:suite.converts_the_remote_to_a_web_url() abort
   const l:cases = {
         \ 'https://github.com/owner/repo': 'https://github.com/owner/repo',
         \ 'https://github.com/owner/repo.git': 'https://github.com/owner/repo',
+        \ 'https://user@github.com/owner/repo.git': 'https://github.com/owner/repo',
+        \ 'https://user:123token@github.com/owner/repo.git': 'https://github.com/owner/repo',
+        \ 'http://user@git.example.com/owner/repo.git': 'http://git.example.com/owner/repo',
+        \ 'https://git.example.com/@owner/repo.git': 'https://git.example.com/@owner/repo',
         \ 'git@github.com:owner/repo.git': 'https://github.com/owner/repo',
         \ 'git@gitlab.com:group/subgroup/repo.git': 'https://gitlab.com/group/subgroup/repo',
         \ 'gitea@git.example.com:owner/repo.git': 'https://git.example.com/owner/repo',
