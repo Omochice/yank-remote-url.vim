@@ -63,6 +63,7 @@ endfunction
 
 function! s:normalize_url(url) abort
   const l:normalized = a:url
+        \ ->substitute('^\(https\?://\)[^/]*@', '\1', '')
         \ ->substitute('^[^@/]\+@\([^:/]\+\):/\?', 'https://\1/', '')
         \ ->substitute('^ssh://git@', 'https://', '')
         \ ->substitute('\(//.\+\)\(:\d\+\)', '\1', '')
